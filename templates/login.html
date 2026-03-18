@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Counsellor Login{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <div class="overlay"></div>
+
+    <div class="container d-flex align-items-center justify-content-center min-vh-100">
+        <div class="login-card shadow-lg">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold">Counsellor Login</h2>
+                <p class="text-light">Mental Wellness Tracking System</p>
+            </div>
+
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <div class="alert alert-danger">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+                <div class="mb-3 input-group">
+                    <span class="input-group-text">
+                        <i class="fa fa-envelope"></i>
+                    </span>
+                    <input type="email" class="form-control" name="work_email" placeholder="Enter work email" required>
+                </div>
+
+                <div class="mb-3 input-group">
+                    <span class="input-group-text">
+                        <i class="fa fa-lock"></i>
+                    </span>
+                    <input type="password" class="form-control" name="password" id="password" placeholder="Enter password" required>
+                    <span class="input-group-text" onclick="togglePassword()" style="cursor:pointer;">
+                        <i class="fa fa-eye" id="eyeIcon"></i>
+                    </span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Login</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    const password = document.getElementById("password");
+    const icon = document.getElementById("eyeIcon");
+
+    if (password.type === "password") {
+        password.type = "text";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+    } else {
+        password.type = "password";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+    }
+}
+</script>
+{% endblock %}

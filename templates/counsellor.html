@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+{% block title %}Counsellor Dashboard{% endblock %}
+<div style="background:red; color:white; padding:10px; border-radius:8px; margin-bottom:10px;">
+    NEW DASHBOARD VERSION
+</div>
+
+{% block content %}
+<div class="dashboard-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-brain"></i></div>
+            <div class="brand-text">Mind Pulse</div>
+        </div>
+
+        <nav class="sidebar-menu">
+    <button type="button" class="menu-item active" onclick="showSection('home-section', this)">
+        <i class="fa-solid fa-house"></i><span>Dashboard</span>
+    </button>
+
+    <button type="button" class="menu-item" onclick="showSection('appointments-section', this)">
+        <i class="fa-solid fa-calendar-check"></i><span>Appointments</span>
+    </button>
+
+    <button type="button" class="menu-item" onclick="showSection('emergency-section', this)">
+        <i class="fa-solid fa-triangle-exclamation"></i><span>Emergency Requests</span>
+    </button>
+
+    <button type="button" class="menu-item" onclick="showSection('notifications-section', this)">
+        <i class="fa-solid fa-bell"></i><span>Notifications</span>
+    </button>
+
+    <button type="button" class="menu-item" onclick="showSection('summary-section', this)">
+        <i class="fa-solid fa-chart-line"></i><span>Wellness Logs</span>
+    </button>
+
+    <a href="/run_reminders" class="menu-item">
+        <i class="fa-solid fa-clock"></i><span>Run Reminders</span>
+    </a>
+
+    <a href="/logout" class="menu-item">
+        <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+    </a>
+</nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <div class="topbar">
+            <div class="welcome-text">
+                Welcome, {{ counsellor_name }}
+            </div>
+
+            <div class="topbar-search">
+                <input type="text" placeholder="Search">
+            </div>
+
+            <div class="topbar-actions">
+                <a href="/run_reminders" class="top-btn"></a>
+                <a href="/logout" class="top-btn"></a>
+                <div class="avatar"></div>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="dashboard-alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- DASHBOARD / HOME -->
+        <section id="home-section" class="dashboard-section active-section">
+            <div class="dashboard-grid top-grid">
+                <div class="glass-card profile-card">
+                    <h3>Automatic Flags</h3>
+                    {% set high_logs = all_logs | selectattr('risk_level', 'equalto', 'High') | list %}
+                    {% if high_logs %}
+                        {% for log in high_logs[:3] %}
+                            <div class="flag-item">
+                                <strong>{{ log.student_name }}</strong><br>
+                                <small>Risk Score: {{ log.risk_score }}</small><br>
+                                <small class="risk-high">Flag: At Risk</small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p>No at-risk students flagged.</p>
+                    {% endif %}
+                </div>
+
+                <div class="glass-card stat-card">
+                    <h3>Low Risk</h3>
+                    <div class="big-number">{{ low_count }}</div>
+                    <p>Students currently stable</p>
+                </div>
+
+                <div class="glass-card stat-card">
+                    <h3>Medium Risk</h3>
+                    <div class="big-number">{{ medium_count }}</div>
+                    <p>Need monitoring</p>
+                </div>
+
+                <div class="glass-card stat-card">
+                    <h3>High Risk</h3>
+                    <div class="big-number">{{ high_count }}</div>
+                    <p>Automatic flags raised</p>
+                </div>
+
+                <div class="glass-card chat-card">
+                    <h3>Wellness Alerts</h3>
+                    {% for log in all_logs[:4] %}
+                        <div class="chat-item">
+                            <div class="chat-avatar"></div>
+                            <div class="chat-text">
+                                <strong>{{ log.student_name }}</strong>
+                                <small>Mood: {{ log.mood }} | Stress: {{ log.stress }} | Risk: {{ log.risk_level }}</small>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p>No wellness data yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="dashboard-grid bottom-grid">
+                <div class="glass-card chart-card wide-card">
+                    <h3>Risk Overview</h3>
+                    <canvas id="riskChart"
+                        data-low="{{ low_count }}"
+                        data-medium="{{ medium_count }}"
+                        data-high="{{ high_count }}">
+                    </canvas>
+                </div>
+
+                <div class="glass-card donut-card">
+                    <h3>Risk Distribution</h3>
+                    <canvas id="donutChart"
+                        data-low="{{ low_count }}"
+                        data-medium="{{ medium_count }}"
+                        data-high="{{ high_count }}">
+                    </canvas>
+                </div>
+
+                <div class="glass-card">
+                    <h3>Wellness Summary</h3>
+                    <div class="summary-line">
+                        <span>Total Wellness Logs</span>
+                        <span>{{ all_logs|length }}</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>High Risk Flags</span>
+                        <span>{{ high_count }}</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Emergency Requests</span>
+                        <span>{{ emergency_requests|length }}</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Appointments</span>
+                        <span>{{ appointments|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- APPOINTMENTS -->
+        <section id="appointments-section" class="dashboard-section">
+            <div class="glass-card">
+                <h3>Appointments</h3>
+
+                {% for appointment in appointments %}
+                    <div class="appointment-box">
+                        <p>
+                            <strong>{{ appointment.student_name }}</strong><br>
+                            {{ appointment.appointment_date }}<br>
+                            Status: {{ appointment.status }}
+                        </p>
+
+                        <div class="appointment-actions">
+                            {% if appointment.status == "Pending" %}
+                                <a href="/confirm_appointment/{{ appointment.id }}" class="mini-action-btn green-btn">Confirm</a>
+                            {% endif %}
+
+                            <form method="POST" action="/reschedule_appointment/{{ appointment.id }}">
+                                <input type="datetime-local" name="new_date" required>
+                                <button type="submit" class="mini-action-btn">Reschedule</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <p>No appointments found.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- EMERGENCY REQUESTS -->
+        <section id="emergency-section" class="dashboard-section">
+            <div class="glass-card">
+                <h3>Emergency Session Requests</h3>
+
+                {% for req in emergency_requests %}
+                    <div class="request-row">
+                        <div>
+                            <strong>{{ req.student_name }}</strong><br>
+                            <small>{{ req.message }}</small><br>
+                            <small>Status: {{ req.status }}</small>
+                        </div>
+
+                        {% if req.status == "Pending" %}
+                            <a href="/accept_emergency/{{ req.id }}" class="mini-action-btn">Accept</a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p>No emergency requests.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section id="notifications-section" class="dashboard-section">
+            <div class="glass-card">
+                <h3>Notifications</h3>
+
+                {% for note in notifications %}
+                    <div class="chat-item">
+                        <div class="chat-avatar">🔔</div>
+                        <div class="chat-text">
+                            <strong>{{ note.subject }}</strong>
+                            <small>{{ note.message }}</small><br>
+                            <small>{{ note.sent_at }}</small>
+                        </div>
+                    </div>
+                {% else %}
+                    <p>No notifications yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- WELLNESS LOGS -->
+        <section id="summary-section" class="dashboard-section">
+            <div class="glass-card">
+                <h3>Search and Filter Wellness Logs</h3>
+
+                <form method="GET" action="/counsellor" class="filter-form">
+                    <input type="text" name="search" placeholder="Search by student name" value="{{ search }}">
+                    <select name="risk">
+                        <option value="">All Risk Levels</option>
+                        <option value="Low" {% if risk_filter == 'Low' %}selected{% endif %}>Low</option>
+                        <option value="Medium" {% if risk_filter == 'Medium' %}selected{% endif %}>Medium</option>
+                        <option value="High" {% if risk_filter == 'High' %}selected{% endif %}>High</option>
+                    </select>
+                    <button type="submit">Apply</button>
+                </form>
+            </div>
+
+            <div class="glass-card mt-3">
+                <h3>All Wellness Logs</h3>
+
+                <div class="table-like">
+                    {% for log in all_logs %}
+                        <div class="table-row">
+                            <div><strong>{{ log.student_name }}</strong></div>
+                            <div>Mood: {{ log.mood }}</div>
+                            <div>Stress: {{ log.stress }}</div>
+                            <div>Sleep: {{ log.sleep_hours }}</div>
+                            <div>Score: {{ log.risk_score }}</div>
+                            <div class="
+                                {% if log.risk_level == 'High' %}risk-high
+                                {% elif log.risk_level == 'Medium' %}risk-medium
+                                {% else %}risk-low{% endif %}
+                            ">
+                                {{ log.risk_level }}
+                            </div>
+                        </div>
+                    {% else %}
+                        <p>No logs found.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+function showSection(sectionId, clickedButton) {
+    const sections = document.querySelectorAll('.dashboard-section');
+    const buttons = document.querySelectorAll('.sidebar-menu .menu-item');
+
+    sections.forEach(section => {
+        section.classList.remove('active-section');
+    });
+
+    buttons.forEach(button => {
+        button.classList.remove('active');
+    });
+
+    document.getElementById(sectionId).classList.add('active-section');
+    clickedButton.classList.add('active');
+}
+</script>
+
+<script>
+const riskCanvas = document.getElementById('riskChart');
+if (riskCanvas) {
+    const lowCount = Number(riskCanvas.dataset.low);
+    const mediumCount = Number(riskCanvas.dataset.medium);
+    const highCount = Number(riskCanvas.dataset.high);
+
+    new Chart(riskCanvas, {
+        type: 'bar',
+        data: {
+            labels: ['Low', 'Medium', 'High'],
+            datasets: [{
+                label: 'Student Risk Levels',
+                data: [lowCount, mediumCount, highCount],
+                backgroundColor: ['#33d17a', '#f6c343', '#ff5c5c'],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#ffffff'
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#ffffff' },
+                    grid: { color: 'rgba(255,255,255,0.08)' }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#ffffff' },
+                    grid: { color: 'rgba(255,255,255,0.08)' }
+                }
+            }
+        }
+    });
+
+    const donutCanvas = document.getElementById('donutChart');
+
+    new Chart(donutCanvas, {
+        type: 'doughnut',
+        data: {
+            labels: ['Low', 'Medium', 'High'],
+            datasets: [{
+                data: [lowCount, mediumCount, highCount],
+                backgroundColor: ['#33d17a', '#f6c343', '#4da3ff']
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#ffffff'
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

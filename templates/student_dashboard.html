@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="student-dashboard-page">
+    <div class="student-dashboard-overlay"></div>
+
+    <div class="student-dashboard-shell">
+        <aside class="student-sidebar">
+            <div class="student-brand">
+                <div class="student-brand-icon">💙</div>
+                <div>
+                    <h3>Mind Pulse</h3>
+                    <p>Student Space</p>
+                </div>
+            </div>
+
+            <nav class="student-nav">
+                <a href="#" class="active"><i class="fas fa-house"></i> Overview</a>
+                <a href="{{ url_for('mood') }}"><i class="fas fa-face-smile"></i> Mood Tracker</a>
+                <a href="{{ url_for('book_appointment') }}"><i class="fas fa-calendar-check"></i> Appointments</a>
+                <a href="#"><i class="fas fa-book-open"></i> Resources</a>
+                <a href="{{ url_for('emergency') }}"><i class="fas fa-triangle-exclamation"></i> Emergency</a>
+            </nav>
+
+            <div class="student-side-card warm-card">
+                <p class="small-label">Today’s reminder</p>
+                <h4>You are doing better than you think.</h4>
+                <p>Even a little progress is still progress — keep going.</p>
+            </div>
+        </aside>
+
+        <main class="student-main">
+            <div class="student-hero">
+                <p class="hero-label">Student Dashboard</p>
+                <h1>Hello, {{ name }} 👋</h1>
+                <p class="hero-text">
+                    Here is your calm space to track wellbeing, manage appointments,
+                    and access support whenever you need it.
+                </p>
+            </div>
+
+            <section class="student-stats">
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div>
+                            <p>Mood Entries</p>
+                            <h3>{{ moods|length }}</h3>
+                        </div>
+                        <span class="stat-icon blue"><i class="fas fa-face-smile"></i></span>
+                    </div>
+                    <small>Your total mood check-ins so far.</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div>
+                            <p>Appointments</p>
+                            <h3>{{ appointments|length }}</h3>
+                        </div>
+                        <span class="stat-icon green"><i class="fas fa-calendar-check"></i></span>
+                    </div>
+                    <small>Your booked counselling sessions.</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div>
+                            <p>Support Tools</p>
+                            <h3>24/7</h3>
+                        </div>
+                        <span class="stat-icon pink"><i class="fas fa-heart"></i></span>
+                    </div>
+                    <small>Support is always within reach.</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div>
+                            <p>Emergency Access</p>
+                            <h3>1 Tap</h3>
+                        </div>
+                        <span class="stat-icon amber"><i class="fas fa-triangle-exclamation"></i></span>
+                    </div>
+                    <small>Urgent help when needed most.</small>
+                </div>
+            </section>
+
+            <section class="student-actions-grid">
+                <div class="student-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Quick Actions</h2>
+                            <p>Everything you need is one click away.</p>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <a class="action-card" href="{{ url_for('mood') }}">
+                            <div class="action-icon"><i class="fas fa-face-smile"></i></div>
+                            <h3>Mood Check-In</h3>
+                            <p>Log your mood, stress, sleep, and academic pressure.</p>
+                        </a>
+
+                        <a class="action-card" href="{{ url_for('book_appointment') }}">
+                            <div class="action-icon"><i class="fas fa-calendar-check"></i></div>
+                            <h3>Appointments</h3>
+                            <p>Book and view your counselling appointments.</p>
+                        </a>
+
+                        <a class="action-card" href="#">
+                            <div class="action-icon"><i class="fas fa-book-open"></i></div>
+                            <h3>Resources</h3>
+                            <p>Access support materials and wellness guidance.</p>
+                        </a>
+
+                        <a class="action-card danger-action" href="{{ url_for('emergency') }}">
+                            <div class="action-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                            <h3>Emergency Help</h3>
+                            <p>Request urgent support if you need immediate assistance.</p>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="student-side-panels">
+                    <div class="student-panel">
+                        <p class="small-label">Daily Spark</p>
+                        <h3 class="spark-title">“Your feelings are valid, your progress matters, and asking for support is a strength.”</h3>
+                        <small>— Mind Pulse</small>
+                    </div>
+
+                    <div class="student-panel">
+                        <p class="small-label">Appointments</p>
+                        {% if appointments %}
+                            {% set next_appointment = appointments[0] %}
+                            <h3 class="next-title">{{ next_appointment.appointment_date }} • {{ next_appointment.appointment_time }}</h3>
+                            <p>{{ next_appointment.reason }}</p>
+                        {% else %}
+                            <h3 class="next-title">No appointment yet</h3>
+                            <p>Book your next counselling session when you are ready.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <section class="student-history-grid">
+                <div class="student-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Your Mood History</h2>
+                            <p>Your recent mood and wellness entries.</p>
+                        </div>
+                    </div>
+
+                    {% if moods %}
+                        <div class="history-list">
+                            {% for mood in moods %}
+                                <div class="history-item">
+                                    <div class="history-item-top">
+                                        <h4>{{ mood.mood }}</h4>
+                                        <span class="history-date">{{ mood.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                                    </div>
+
+                                    <div class="history-meta">
+                                        <span><strong>Stress:</strong> {{ mood.stress }}/10</span>
+                                        <span><strong>Sleep:</strong> {{ mood.sleep_hours }} hrs</span>
+                                        <span><strong>Academic Pressure:</strong> {{ mood.academic_pressure }}/10</span>
+                                        <strong>Recommendation:</strong> {{ mood.recommendation }}<br>
+                                    </div>
+
+                                    <p class="risk-line">
+                                        <strong>Risk Level:</strong>
+                                        {% if mood.risk_level == 'High' %}
+                                            <span class="risk high">{{ mood.risk_level }}</span>
+                                        {% elif mood.risk_level == 'Medium' %}
+                                            <span class="risk medium">{{ mood.risk_level }}</span>
+                                        {% else %}
+                                            <span class="risk low">{{ mood.risk_level }}</span>
+                                        {% endif %}
+                                    </p>
+
+                                    <p><strong>Note:</strong> {{ mood.note if mood.note else "No note added" }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="empty-state">No mood entries yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="student-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Your Appointments</h2>
+                            <p>Your counselling appointment history.</p>
+                        </div>
+                    </div>
+
+                    {% if appointments %}
+                        <div class="history-list">
+                            {% for appointment in appointments %}
+                                <div class="history-item">
+                                    <div class="history-item-top">
+                                        <h4>{{ appointment.appointment_date }} • {{ appointment.appointment_time }}</h4>
+                                    </div>
+                                <div class="d-flex justify-content-end mb-3">
+                                    <a href="{{ url_for('logout') }}" class="btn btn-danger">
+                                                    Logout
+                                     </a>
+                                    </div>  
+                                    <p><strong>Reason:</strong> {{ appointment.reason }}</p>
+
+                                    <p class="risk-line">
+                                        <strong>Status:</strong>
+                                        {% if appointment.status == 'Approved' %}
+                                            <span class="risk low">{{ appointment.status }}</span>
+                                        {% elif appointment.status == 'Declined' %}
+                                            <span class="risk high">{{ appointment.status }}</span>
+                                        {% else %}
+                                            <span class="risk medium">{{ appointment.status }}</span>
+                                        {% endif %}
+                                    </p>
+
+                                    {% if appointment.meeting_type %}
+                                        <p><strong>Meeting Type:</strong> {{ appointment.meeting_type }}</p>
+                                    {% endif %}
+
+                                    {% if appointment.meeting_type == 'Online' and appointment.meeting_link %}
+                                        <p>
+                                            <strong>Meeting Link:</strong>
+                                            <a href="{{ appointment.meeting_link }}" target="_blank">Join Meeting</a>
+                                        </p>
+                                    {% elif appointment.meeting_type == 'Physical' and appointment.meeting_location %}
+                                        <p><strong>Location:</strong> {{ appointment.meeting_location }}</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="empty-state">No appointments booked yet.</p>
+                    {% endif %}
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% endblock %}

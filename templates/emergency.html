@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Emergency Request{% endblock %}
+
+{% block content %}
+<div class="login-box">
+    <h2>Emergency Support Request 🚨</h2>
+    <p>Use this form if you need urgent help from a counsellor.</p>
+
+    <form method="POST" action="{{ url_for('emergency') }}">
+        <textarea name="message" placeholder="Describe your emergency..." required></textarea>
+
+        <label style="display:block; text-align:left; margin-top:10px;">
+            <input type="checkbox" name="anonymous">
+            Send anonymously
+        </label>
+
+        <button type="submit">Send Emergency Request</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Emergency Requests{% endblock %}
+
+{% block content %}
+<div class="dashboard-box">
+    <h2>Emergency Requests 🚨</h2>
+    <p>Manage urgent student support cases.</p>
+
+    <div class="history-box">
+        {% if requests %}
+            {% for req in requests %}
+                <div class="mood-item">
+
+                    <!-- STATUS -->
+                    <strong>Status:</strong>
+                    {% if req.status == 'New' %}
+                        <span style="color:red; font-weight:bold;">{{ req.status }}</span>
+                    {% elif req.status == 'In Progress' %}
+                        <span style="color:orange; font-weight:bold;">{{ req.status }}</span>
+                    {% else %}
+                        <span style="color:green; font-weight:bold;">{{ req.status }}</span>
+                    {% endif %}
+                    <br>
+
+                    <!-- STUDENT -->
+                    <strong>Student:</strong>
+                    {% if req.is_anonymous %}
+                        Anonymous
+                    {% else %}
+                        {{ req.student.name if req.student else "Unknown" }}
+                    {% endif %}
+                    <br>
+
+                    <!-- MESSAGE -->
+                    <strong>Message:</strong> {{ req.message }}<br>
+
+                    <!-- DATE -->
+                    <small>{{ req.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+
+                    <br><br>
+
+                    <!-- ACTION BUTTONS -->
+                    {% if req.status != 'In Progress' %}
+                        <a class="btn"
+                           href="{{ url_for('update_emergency_status', request_id=req.id, new_status='In Progress') }}">
+                            Mark In Progress
+                        </a>
+                    {% endif %}
+
+                    {% if req.status != 'Resolved' %}
+                        <a class="btn danger-btn"
+                           href="{{ url_for('update_emergency_status', request_id=req.id, new_status='Resolved') }}">
+                            Mark Resolved
+                        </a>
+                    {% endif %}
+
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No emergency requests found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

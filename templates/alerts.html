@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My Alerts{% endblock %}
+
+{% block content %}
+<div class="dashboard-box">
+    <h2>My Alerts</h2>
+
+    <div class="history-box">
+        {% if alerts %}
+            {% for alert in alerts %}
+                <div class="mood-item">
+                    <strong>{{ alert.channel|upper }}</strong> — {{ alert.subject }}<br>
+                    {{ alert.message }}<br>
+                    <small>{{ alert.date_created.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No alerts yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

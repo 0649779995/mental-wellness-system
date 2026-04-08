@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block body_class %}ad-page-body{% endblock %}
+{% block main_class %}ad-main{% endblock %}
+
+{% block content %}
+<div class="ad-shell">
+    <header class="ad-topbar">
+        <div class="ad-brand">
+            <div class="ad-brand-icon">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <div>
+                <p>Mind Pulse</p>
+                <span>Administration Centre</span>
+            </div>
+        </div>
+
+        <nav class="ad-topnav">
+            <a href="{{ url_for('admin_dashboard') }}" class="active">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </header>
+
+    <section class="ad-hero">
+        <div class="ad-hero-left">
+            <p class="ad-eyebrow">System Administration</p>
+            <h1>Welcome, {{ name }}</h1>
+            <p class="ad-subtext">
+                Oversee users, staffing, wellness activity, and overall platform operations from one central workspace.
+            </p>
+
+            <div class="ad-action-row">
+                <a href="#staff-form" class="ad-btn ad-btn-dark">Create Staff Account</a>
+                <a href="#user-directory" class="ad-btn ad-btn-light">View User Directory</a>
+            </div>
+        </div>
+
+        <div class="ad-note">
+            <p class="ad-note-label">Administrative Note</p>
+            <p class="ad-note-text">
+                “A reliable support system begins with clear structure, visibility, and thoughtful administration.”
+            </p>
+            <p class="ad-note-foot">
+                Review people, processes, and priorities with consistency.
+            </p>
+        </div>
+    </section>
+
+    <section class="ad-stats">
+        <div class="ad-stat-card">
+            <span>Total Students</span>
+            <h2>{{ total_students }}</h2>
+            <small>Registered student accounts</small>
+        </div>
+
+        <div class="ad-stat-card">
+            <span>Total Counsellors</span>
+            <h2>{{ total_counsellors }}</h2>
+            <small>Active counselling staff</small>
+        </div>
+
+        <div class="ad-stat-card">
+            <span>Total Admins</span>
+            <h2>{{ total_admins }}</h2>
+            <small>System administrators</small>
+        </div>
+
+        <div class="ad-stat-card">
+            <span>Total Moods</span>
+            <h2>{{ total_moods }}</h2>
+            <small>Wellness entries submitted</small>
+        </div>
+
+        <div class="ad-stat-card">
+            <span>Total Appointments</span>
+            <h2>{{ total_appointments }}</h2>
+            <small>Booked counselling sessions</small>
+        </div>
+    </section>
+
+    <section class="ad-grid">
+        <div class="ad-panel" id="staff-form">
+            <div class="ad-panel-head">
+                <div>
+                    <h3>Create Staff Account</h3>
+                    <p>Add a new counsellor or administrator to the platform.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('create_staff') }}" class="ad-form">
+                <div class="ad-form-grid">
+                    <div class="ad-field">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter full name" required>
+                    </div>
+
+                    <div class="ad-field">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" placeholder="Enter username" required>
+                    </div>
+
+                    <div class="ad-field">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter password" required>
+                    </div>
+
+                    <div class="ad-field">
+                        <label for="role">Role</label>
+                        <select id="role" name="role" required>
+                            <option value="">Select role</option>
+                            <option value="counsellor">Counsellor</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="ad-btn ad-btn-dark">Create Account</button>
+            </form>
+        </div>
+
+        <div class="ad-panel">
+            <div class="ad-panel-head">
+                <div>
+                    <h3>System Summary</h3>
+                    <p>A quick operational overview of the platform.</p>
+                </div>
+            </div>
+
+            <div class="ad-summary-list">
+                <div class="ad-summary-item">
+                    <strong>{{ total_students }}</strong>
+                    <span>Students currently registered</span>
+                </div>
+                <div class="ad-summary-item">
+                    <strong>{{ total_counsellors }}</strong>
+                    <span>Counsellors available on the system</span>
+                </div>
+                <div class="ad-summary-item">
+                    <strong>{{ total_moods }}</strong>
+                    <span>Total wellness logs submitted</span>
+                </div>
+                <div class="ad-summary-item">
+                    <strong>{{ total_appointments }}</strong>
+                    <span>Total counselling appointments recorded</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="ad-panel" id="user-directory">
+        <div class="ad-panel-head">
+            <div>
+                <h3>User Directory</h3>
+                <p>Review all users currently registered on the system.</p>
+            </div>
+        </div>
+
+        {% if users %}
+        <div class="ad-table-wrap">
+            <table class="ad-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Username</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.name }}</td>
+                        <td>
+                            <span class="ad-role-badge ad-role-{{ user.role }}">
+                                {{ user.role|capitalize }}
+                            </span>
+                        </td>
+                        <td>{{ user.username }}</td>
+                        <td>
+                            {% if user.id != session['user_id'] %}
+                                <a class="ad-delete-link"
+                                   href="{{ url_for('delete_user', user_id=user.id) }}"
+                                   onclick="return confirm('Are you sure you want to delete this user?');">
+                                    Delete User
+                                </a>
+                            {% else %}
+                                <span class="ad-current-user">Current Account</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="ad-empty">No users found.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Student Mood History{% endblock %}
+
+{% block content %}
+<div class="dashboard-box">
+    <h2>{{ student.name }}'s Mood History</h2>
+
+    <div class="history-box">
+        {% if moods %}
+            {% for mood in moods %}
+                <div class="mood-item">
+                    <strong>Mood:</strong> {{ mood.mood }}<br>
+                    <strong>Stress:</strong> {{ mood.stress_level }}/10<br>
+                    <strong>Sleep:</strong> {{ mood.sleep_hours }} hours<br>
+                    <strong>Academic Pressure:</strong> {{ mood.academic_pressure }}/10<br>
+                    <strong>Risk Level:</strong>
+                    {% if mood.risk_level == 'High' %}
+                        <span style="color:red; font-weight:bold;">{{ mood.risk_level }}</span>
+                    {% elif mood.risk_level == 'Medium' %}
+                        <span style="color:orange; font-weight:bold;">{{ mood.risk_level }}</span>
+                    {% else %}
+                        <span style="color:green; font-weight:bold;">{{ mood.risk_level }}</span>
+                    {% endif %}
+                    <br>
+                    <strong>Note:</strong> {{ mood.note if mood.note else "No note added" }}<br>
+                    <small>{{ mood.date_created.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No mood history found for this student.</p>
+        {% endif %}
+    </div>
+
+    <a class="btn" href="{{ url_for('counsellor_dashboard') }}">Back to Dashboard</a>
+</div>
+{% endblock %}

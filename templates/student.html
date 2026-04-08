@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-user-graduate"></i></div>
+            <div class="brand-text">Student Panel</div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <button type="button" class="menu-item active" onclick="showStudentSection('student-home-section', this)">
+                <i class="fa-solid fa-house"></i><span>Dashboard</span>
+            </button>
+
+            <button type="button" class="menu-item" onclick="showStudentSection('student-wellness-section', this)">
+                <i class="fa-solid fa-heart-pulse"></i><span>Wellness Log</span>
+            </button>
+
+            <button type="button" class="menu-item" onclick="showStudentSection('student-appointments-section', this)">
+                <i class="fa-solid fa-calendar-check"></i><span>Appointments</span>
+            </button>
+
+            <button type="button" class="menu-item" onclick="showStudentSection('student-emergency-section', this)">
+                <i class="fa-solid fa-triangle-exclamation"></i><span>Emergency Request</span>
+            </button>
+
+            <button type="button" class="menu-item" onclick="showStudentSection('student-notifications-section', this)">
+                <i class="fa-solid fa-bell"></i><span>Notifications</span>
+            </button>
+
+            <a href="/logout" class="menu-item">
+                <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="topbar">
+            <div class="welcome-text">
+                Welcome, {{ student_name }}
+            </div>
+
+            <div class="topbar-search">
+                <input type="text" placeholder="Search">
+            </div>
+
+            <div class="topbar-actions">
+                <a href="/logout" class="top-btn"><i class="fa-solid fa-right-from-bracket"></i></a>
+                <div class="avatar"><i class="fa-solid fa-user"></i></div>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="dashboard-alert">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- DASHBOARD -->
+        <section id="student-home-section" class="dashboard-section active-section">
+            <div class="dashboard-grid top-grid">
+                <div class="glass-card profile-card">
+                    <h3>Latest Risk Status</h3>
+                    {% if latest_log %}
+                        <div class="profile-circle"><i class="fa-solid fa-chart-line"></i></div>
+                        <h4>{{ latest_log.risk_level }}</h4>
+                        <p>Risk Score: {{ latest_log.risk_score }}</p>
+                        <p>Mood: {{ latest_log.mood }} | Stress: {{ latest_log.stress }}</p>
+                    {% else %}
+                        <p>No wellness data submitted yet.</p>
+                    {% endif %}
+                </div>
+
+                <div class="glass-card stat-card">
+                    <h3>Wellness Logs</h3>
+                    <div class="big-number">{{ logs|length }}</div>
+                    <p>Total entries submitted</p>
+                </div>
+
+                <div class="glass-card stat-card">
+                    <h3>Appointments</h3>
+                    <div class="big-number">{{ appointments|length }}</div>
+                    <p>Your booked sessions</p>
+                </div>
+
+                <div class="glass-card stat-card">
+                    <h3>Notifications</h3>
+                    <div class="big-number">{{ notifications|length }}</div>
+                    <p>Updates and reminders</p>
+                </div>
+
+                <div class="glass-card chat-card">
+                    <h3>Quick Alerts</h3>
+                    {% for note in notifications[:4] %}
+                        <div class="chat-item">
+                            <div class="chat-avatar"><i class="fa-solid fa-bell"></i></div>
+                            <div class="chat-text">
+                                <strong>{{ note.subject }}</strong>
+                                <small>{{ note.message[:40] }}{% if note.message|length > 40 %}...{% endif %}</small>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p>No notifications yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="dashboard-grid bottom-grid">
+                <div class="glass-card chart-card wide-card">
+                    <h3>Your Recent Wellness Overview</h3>
+                    <div class="table-like">
+                        {% for log in logs[:5] %}
+                            <div class="table-row">
+                                <div><strong>{{ log.created_at.strftime('%Y-%m-%d') }}</strong></div>
+                                <div>Mood: {{ log.mood }}</div>
+                                <div>Stress: {{ log.stress }}</div>
+                                <div>Sleep: {{ log.sleep_hours }}</div>
+                                <div class="
+                                    {% if log.risk_level == 'High' %}risk-high
+                                    {% elif log.risk_level == 'Medium' %}risk-medium
+                                    {% else %}risk-low{% endif %}
+                                ">
+                                    {{ log.risk_level }}
+                                </div>
+                            </div>
+                        {% else %}
+                            <p>No wellness logs yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="glass-card donut-card">
+                    <h3>Emergency Requests</h3>
+                    <div class="big-number">{{ emergencies|length }}</div>
+                    <p>Total requests made</p>
+                </div>
+
+                <div class="glass-card">
+                    <h3>Student Summary</h3>
+                    <div class="summary-line">
+                        <span>Total Logs</span>
+                        <span>{{ logs|length }}</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Appointments</span>
+                        <span>{{ appointments|length }}</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Emergency Requests</span>
+                        <span>{{ emergencies|length }}</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Notifications</span>
+                        <span>{{ notifications|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WELLNESS LOG -->
+        <section id="student-wellness-section" class="dashboard-section">
+            <div class="glass-card">
+                <h3>Submit Wellness Log</h3>
+
+                <form method="POST" action="/submit_wellness" class="filter-form">
+                    <input type="number" name="mood" min="1" max="5" placeholder="Mood (1-5)" required>
+                    <input type="number" name="stress" min="1" max="5" placeholder="Stress (1-5)" required>
+                    <input type="number" step="0.1" name="sleep_hours" placeholder="Sleep Hours" required>
+                    <input type="text" name="notes" placeholder="Notes">
+                    <button type="submit">Submit</button>
+                </form>
+            </div>
+
+            <div class="glass-card mt-3">
+                <h3>Wellness History</h3>
+                <div class="table-like">
+                    {% for log in logs %}
+                        <div class="table-row">
+                            <div><strong>{{ log.created_at.strftime('%Y-%m-%d') }}</strong></div>
+                            <div>Mood: {{ log.mood }}</div>
+                            <div>Stress: {{ log.stress }}</div>
+                            <div>Sleep: {{ log.sleep_hours }}</div>
+                            <div>Score: {{ log.risk_score }}</div>
+                            <div class="
+                                {% if log.risk_level == 'High' %}risk-high
+                                {% elif log.risk_level == 'Medium' %}risk-medium
+                                {% else %}risk-low{% endif %}
+                            ">
+                                {{ log.risk_level }}
+                            </div>
+                        </div>
+                    {% else %}
+                        <p>No wellness logs submitted yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- APPOINTMENTS -->
+        <section id="student-appointments-section" class="dashboard-section">
+            <div class="glass-card">
+                <h3>Book Appointment</h3>
+
+                <form method="POST" action="/book_appointment" class="filter-form">
+                    <input type="datetime-local" name="appointment_date" required>
+                    <button type="submit">Book</button>
+                </form>
+            </div>
+
+            <div class="glass-card mt-3">
+                <h3>Your Appointments</h3>
+                {% for appointment in appointments %}
+                    <div class="appointment-box">
+                        <p>
+                            <strong>{{ appointment.appointment_date }}</strong><br>
+                            Status: {{ appointment.status }}
+                        </p>
+                    </div>
+                {% else %}
+                    <p>No appointments yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- EMERGENCY -->
+        <section id="student-emergency-section" class="dashboard-section">
+            <div class="glass-card">
+                <h3>Request Emergency Session</h3>
+
+                <form method="POST" action="/request_emergency" class="filter-form">
+                    <input type="text" name="message" placeholder="Describe your emergency" required>
+                    <button type="submit">Send Request</button>
+                </form>
+            </div>
+
+            <div class="glass-card mt-3">
+                <h3>Your Emergency Requests</h3>
+                {% for req in emergencies %}
+                    <div class="request-row">
+                        <div>
+                            <strong>{{ req.created_at.strftime('%Y-%m-%d %H:%M') }}</strong><br>
+                            <small>{{ req.message }}</small><br>
+                            <small>Status: {{ req.status }}</small>
+                        </div>
+                    </div>
+                {% else %}
+                    <p>No emergency requests yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section id="student-notifications-section" class="dashboard-section">
+            <div class="glass-card">
+                <h3>Your Notifications</h3>
+
+                {% for note in notifications %}
+                    <div class="chat-item">
+                        <div class="chat-avatar"><i class="fa-solid fa-bell"></i></div>
+                        <div class="chat-text">
+                            <strong>{{ note.subject }}</strong>
+                            <small>{{ note.message }}</small><br>
+                            <small>{{ note.sent_at }}</small>
+                        </div>
+                    </div>
+                {% else %}
+                    <p>No notifications yet.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+function showStudentSection(sectionId, clickedButton) {
+    const sections = document.querySelectorAll('.dashboard-section');
+    const buttons = document.querySelectorAll('.sidebar-menu .menu-item');
+
+    sections.forEach(function(section) {
+        section.classList.remove('active-section');
+    });
+
+    buttons.forEach(function(button) {
+        button.classList.remove('active');
+    });
+
+    const target = document.getElementById(sectionId);
+    if (target) {
+        target.classList.add('active-section');
+    }
+
+    if (clickedButton) {
+        clickedButton.classList.add('active');
+    }
+}
+</script>
+{% endblock %}

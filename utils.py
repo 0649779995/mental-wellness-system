@@ -1,5 +1,4 @@
 from models import db, Notification
-from flask_mail import Message
 
 def calculate_risk_score(mood, stress, sleep_hours):
     score = 0
@@ -28,13 +27,11 @@ def calculate_risk_score(mood, stress, sleep_hours):
 
     return score, level
 
-def save_notification(subject, message):
-    notification = Notification(subject=subject, message=message)
+def save_notification(recipient_id, subject, message):
+    notification = Notification(
+        recipient_id=recipient_id,
+        subject=subject,
+        message=message
+    )
     db.session.add(notification)
     db.session.commit()
-
-def send_email(mail, recipient, subject, body):
-    if recipient:
-        msg = Message(subject, recipients=[recipient])
-        msg.body = body
-        mail.send(msg)

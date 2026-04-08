@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Mood Check-In{% endblock %}
+
+{% block content %}
+<div class="login-box">
+    <h2>Mood Check-In</h2>
+    <p>Fill in your wellness details.</p>
+
+    <form method="POST" action="{{ url_for('mood') }}">
+        <select name="mood" required>
+            <option value="">Select mood</option>
+            <option value="Happy">Happy</option>
+            <option value="Okay">Okay</option>
+            <option value="Stressed">Stressed</option>
+            <option value="Sad">Sad</option>
+            <option value="Anxious">Anxious</option>
+        </select>
+
+        <input type="number" name="stress_level" min="1" max="10" placeholder="Stress level (1-10)" required>
+        <input type="number" name="sleep_hours" step="0.1" min="0" max="24" placeholder="Sleep hours" required>
+        <input type="number" name="academic_pressure" min="1" max="10" placeholder="Academic pressure (1-10)" required>
+
+        <textarea name="note" placeholder="Write a short note..."></textarea>
+
+        <label style="display:block; text-align:left; margin-top:10px;">
+            <input type="checkbox" name="anonymous">
+            Submit anonymously for confidential support
+        </label>
+
+        <button type="submit">Save Wellness Log</button>
+    </form>
+</div>
+{% endblock %}

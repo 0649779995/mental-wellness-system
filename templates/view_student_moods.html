@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Student Mood History{% endblock %}
+
+{% block content %}
+<div class="cp-dashboard">
+    <section class="cp-panel">
+        <div class="cp-panel-head">
+            <div>
+                <h3>{{ student.name }} - Mood History</h3>
+                <p>Review previous wellness submissions and risk indicators.</p>
+            </div>
+        </div>
+
+        {% if moods %}
+        <div class="cp-student-list">
+            {% for mood in moods %}
+            <div class="cp-student-card">
+                <div>
+                    <h4>{{ mood.mood }}</h4>
+                    <p>{{ mood.date_created.strftime('%Y-%m-%d %H:%M') if mood.date_created else 'No date' }}</p>
+                </div>
+
+                <div class="cp-student-meta">
+                    <p>Stress Level: {{ mood.stress_level }}</p>
+                    <p>Sleep Hours: {{ mood.sleep_hours }}</p>
+                    <p>Academic Pressure: {{ mood.academic_pressure }}</p>
+                    <p>
+                        Risk:
+                        <span class="cp-badge
+                            {% if mood.risk_level == 'High' %}cp-badge-danger
+                            {% elif mood.risk_level == 'Medium' %}cp-badge-warning
+                            {% else %}cp-badge-success{% endif %}">
+                            {{ mood.risk_level }}
+                        </span>
+                    </p>
+                </div>
+
+                <div>
+                    <p><strong>Note:</strong> {{ mood.note or "No note provided" }}</p>
+                    <p><strong>Recommendation:</strong> {{ mood.recommendation or "No recommendation" }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+            <p class="cp-empty">No mood records found for this student.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

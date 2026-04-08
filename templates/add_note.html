@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Add Counselling Note{% endblock %}
+
+{% block content %}
+<div class="login-box">
+    <h2>Add Note for {{ student.name }}</h2>
+
+    <form method="POST">
+        <textarea name="note" placeholder="Write counselling note here..." required></textarea>
+        <button type="submit">Save Note</button>
+    </form>
+
+    <a class="btn" href="{{ url_for('view_student_moods', student_id=student.id) }}">Back</a>
+</div>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Counsellor Dashboard{% endblock %}
+{% block body_class %}cp-page-body{% endblock %}
+{% block main_class %}cp-main{% endblock %}
+
+{% block content %}
+<div class="cp-shell">
+    <header class="cp-topbar">
+        <div class="cp-brand">
+            <div class="cp-brand-icon">
+                <i class="fas fa-heart-pulse"></i>
+            </div>
+            <div>
+                <p>Mind Pulse</p>
+                <span>Counsellor Workspace</span>
+            </div>
+        </div>
+
+        <nav class="cp-topnav">
+            <a href="{{ url_for('counsellor_dashboard') }}" class="active">Dashboard</a>
+            <a href="{{ url_for('notifications') }}">Notifications</a>
+            <a href="{{ url_for('alerts') }}">Alerts</a>
+            <a href="{{ url_for('set_availability') }}">Availability</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </header>
+
+    <div class="cp-dashboard">
+        <section class="cp-hero">
+            <div class="cp-hero-left">
+                <p class="cp-eyebrow">Counsellor Dashboard</p>
+                <h1>Welcome back, {{ name }}</h1>
+                <p class="cp-subtext">
+                    Review student wellbeing, manage appointments, and respond to priority cases with clarity.
+                </p>
+
+                <div class="cp-action-row">
+                    <a href="{{ url_for('notifications') }}" class="cp-btn cp-btn-dark">Notifications</a>
+                    <a href="{{ url_for('run_reminders') }}" class="cp-btn cp-btn-dark">Run Reminders</a>
+                    <a href="{{ url_for('set_availability') }}" class="cp-btn cp-btn-light">Manage Availability</a>
+                    <a href="{{ url_for('emergency_requests') }}" class="cp-btn cp-btn-danger">Emergency Requests</a>
+                </div>
+            </div>
+
+            <div class="cp-reflection">
+                <p class="cp-reflection-label">Daily Reflection</p>
+                <p class="cp-reflection-text">
+                    “Your steady presence, careful listening, and thoughtful boundaries create space for healing.”
+                </p>
+                <p class="cp-reflection-note">
+                    Begin with steadiness. Document with care. Respond with clarity.
+                </p>
+            </div>
+        </section>
+
+        <section class="cp-stats">
+            <div class="cp-stat-card">
+                <span>Appointments</span>
+                <h2>{{ appointments|length }}</h2>
+                <small>Scheduled and pending sessions</small>
+            </div>
+
+            <div class="cp-stat-card">
+                <span>Students</span>
+                <h2>{{ students|length }}</h2>
+                <small>Students under your care</small>
+            </div>
+
+            <div class="cp-stat-card">
+                <span>High Risk</span>
+                <h2>{{ high_risk_count or 0 }}</h2>
+                <small>Require immediate review</small>
+            </div>
+
+            <div class="cp-stat-card">
+                <span>Notifications</span>
+                <h2>{{ unread_notifications or 0 }}</h2>
+                <small>Awaiting acknowledgement</small>
+            </div>
+        </section>
+
+        <section class="cp-grid">
+            <div class="cp-panel cp-panel-wide">
+                <div class="cp-panel-head">
+                    <div>
+                        <h3>Appointments</h3>
+                        <p>Upcoming sessions and actions requiring follow-up.</p>
+                    </div>
+                </div>
+
+                {% if appointments %}
+                <div class="cp-table-wrap">
+                    <table class="cp-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Format</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>{{ appointment.student.name if appointment.student else "Student" }}</td>
+                                <td>{{ appointment.appointment_date }}</td>
+                                <td>{{ appointment.appointment_time }}</td>
+                                <td>{{ appointment.meeting_type }}</td>
+                                <td>
+                                    <span class="cp-badge
+                                        {% if appointment.status == 'Approved' %}cp-badge-success
+                                        {% elif appointment.status == 'Declined' %}cp-badge-danger
+                                        {% elif appointment.status == 'Rescheduled' %}cp-badge-neutral
+                                        {% elif appointment.status == 'Missed' %}cp-badge-danger
+                                        {% else %}cp-badge-warning{% endif %}">
+                                        {{ appointment.status }}
+                                    </span>
+                                </td>
+                                <td class="cp-actions-cell">
+                                    {% if appointment.status == 'Pending' %}
+                                        <a href="{{ url_for('update_appointment', appointment_id=appointment.id, status='Approved') }}">Approve</a>
+                                        <a href="{{ url_for('update_appointment', appointment_id=appointment.id, status='Declined') }}">Decline</a>
+                                        <a href="{{ url_for('reschedule_appointment', appointment_id=appointment.id) }}">Reschedule</a>
+                                    {% endif %}
+                                    {% if appointment.status != 'Missed' %}
+                                        <a href="{{ url_for('mark_missed', appointment_id=appointment.id) }}">Missed</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="cp-empty">No appointments assigned.</p>
+                {% endif %}
+            </div>
+
+            <div class="cp-panel">
+                <div class="cp-panel-head">
+                    <div>
+                        <h3>Priority Notices</h3>
+                        <p>Important items that may need your attention.</p>
+                    </div>
+                </div>
+
+                <div class="cp-notice-list">
+                    <div class="cp-notice">
+                        <strong>Emergency requests</strong>
+                        <p>Review emergency submissions and respond promptly.</p>
+                        <a href="{{ url_for('emergency_requests') }}">Open requests</a>
+                    </div>
+
+                    <div class="cp-notice">
+                        <strong>Notifications</strong>
+                        <p>You have {{ unread_notifications or 0 }} unread notifications.</p>
+                        <a href="{{ url_for('notifications') }}">View notifications</a>
+                    </div>
+
+                    <div class="cp-notice">
+                        <strong>Availability</strong>
+                        <p>Update your published booking hours for students.</p>
+                        <a href="{{ url_for('set_availability') }}">Manage availability</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cp-panel">
+            <div class="cp-panel-head">
+                <div>
+                    <h3>Student Wellbeing</h3>
+                    <p>A concise view of risk indicators, mood patterns, and missed sessions.</p>
+                </div>
+            </div>
+
+            {% if students %}
+            <div class="cp-student-list">
+                {% for student in students %}
+                <div class="cp-student-card">
+                    <div>
+                        <h4>{{ student.name }}</h4>
+                        <p>@{{ student.username }}</p>
+                    </div>
+
+                    <div class="cp-student-meta">
+                        <p>
+                            Risk:
+                            <span class="cp-badge
+                                {% if student.latest_risk == 'High' %}cp-badge-danger
+                                {% elif student.latest_risk == 'Medium' %}cp-badge-warning
+                                {% elif student.latest_risk == 'Low' %}cp-badge-success
+                                {% else %}cp-badge-neutral{% endif %}">
+                                {{ student.latest_risk or 'No data' }}
+                            </span>
+                        </p>
+
+                        {% if student.repeated_low_mood %}
+                            <p class="cp-text-warning">Repeated low mood detected</p>
+                        {% endif %}
+
+                        {% if student.missed_sessions > 0 %}
+                            <p class="cp-text-danger">Missed sessions: {{ student.missed_sessions }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="cp-student-actions">
+                        <a href="{{ url_for('view_student_moods', student_id=student.id) }}">View Mood History</a>
+                        <a href="{{ url_for('add_note', student_id=student.id) }}">Add Note</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+                <p class="cp-empty">No students found.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

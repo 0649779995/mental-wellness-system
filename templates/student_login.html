@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="login-box">
+    <h2>Login</h2>
+    <p>Student / Counsellor / Admin</p>
+
+    <form method="POST" action="{{ url_for('student_login') }}">
+        <input type="text" name="username" placeholder="Enter username" required>
+        <input type="password" name="password" placeholder="Enter password" required>
+        <button type="submit">Login</button>
+    </form>
+
+    <div class="login-help">
+        <p><strong>Test accounts:</strong></p>
+        <p>Student: anele / 1234</p>
+        <p>Counsellor: counsellor1 / 1234</p>
+        <p>Admin: admin1 / 1234</p>
+    </div>
+</div>
+{% endblock %}

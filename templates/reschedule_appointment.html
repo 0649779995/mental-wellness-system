@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Reschedule Appointment{% endblock %}
+
+{% block content %}
+<div class="login-box">
+    <h2>Reschedule Appointment</h2>
+
+    <form method="POST">
+        <input type="date" name="appointment_date" required>
+        <input type="time" name="appointment_time" required>
+        <button type="submit">Save New Date</button>
+    </form>
+</div>
+{% endblock %}

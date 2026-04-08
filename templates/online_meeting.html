@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Online Meeting{% endblock %}
+
+{% block content %}
+<div class="dashboard-box">
+    <h2>Online Counselling Session</h2>
+    <p>Room: {{ room_name }}</p>
+
+    <div id="meet" style="width:100%; height:700px; border-radius:12px; overflow:hidden;"></div>
+</div>
+
+<script src="https://meet.jit.si/external_api.js"></script>
+<script>
+    const domain = "meet.jit.si";
+    const options = {
+        roomName: "{{ room_name }}",
+        width: "100%",
+        height: 700,
+        parentNode: document.querySelector('#meet'),
+        userInfo: {
+            displayName: "{{ display_name }}"
+        }
+    };
+    const api = new JitsiMeetExternalAPI(domain, options);
+</script>
+{% endblock %}

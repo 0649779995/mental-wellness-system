@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment{% endblock %}
+
+{% block content %}
+<div class="login-box">
+    <h2>Book Appointment</h2>
+
+    <form method="POST">
+        <input type="date" name="appointment_date" required>
+        <input type="time" name="appointment_time" required>
+
+        <select name="counsellor_id" required>
+            <option value="">Select counsellor</option>
+            {% for counsellor in counsellors %}
+                <option value="{{ counsellor.id }}">
+                    {{ counsellor.name }}
+                    {% if availability_map.get(counsellor.id) %}
+                        -
+                        {% for slot in availability_map.get(counsellor.id) %}
+                            {{ slot.available_date }}{% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        - No availability set
+                    {% endif %}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="meeting_type" id="meeting_type" required onchange="toggleMeetingFields()">
+            <option value="">Select meeting type</option>
+            <option value="Online">Online</option>
+            <option value="Physical">Physical</option>
+        </select>
+
+        <div id="online_field" style="display:none;">
+            <p style="text-align:left;">Online meeting link will be generated automatically.</p>
+        </div>
+
+        <div id="physical_field" style="display:none;">
+            <input type="text" name="meeting_location" id="meeting_location" placeholder="Enter physical meeting location">
+        </div>
+
+        <textarea name="reason" placeholder="Reason for appointment" required></textarea>
+
+        <button type="submit">Book Appointment</button>
+    </form>
+</div>
+
+<script>
+function toggleMeetingFields() {
+    const type = document.getElementById("meeting_type").value;
+    const onlineField = document.getElementById("online_field");
+    const physicalField = document.getElementById("physical_field");
+    const locationInput = document.getElementById("meeting_location");
+
+    if (type === "Online") {
+        onlineField.style.display = "block";
+        physicalField.style.display = "none";
+        locationInput.removeAttribute("required");
+        locationInput.value = "";
+    } else if (type === "Physical") {
+        onlineField.style.display = "none";
+        physicalField.style.display = "block";
+        locationInput.setAttribute("required", "required");
+    } else {
+        onlineField.style.display = "none";
+        physicalField.style.display = "none";
+        locationInput.removeAttribute("required");
+        locationInput.value = "";
+    }
+}
+</script>
+
+{% if appointment %}
+    <hr>
+    <strong>Meeting Type:</strong> {{ appointment.meeting_type }}<br>
+
+    {% if appointment.meeting_type == 'Online' and appointment.meeting_link %}
+        <strong>Meeting Link:</strong>
+        <a href="{{ appointment.meeting_link }}" target="_blank">Join Meeting</a><br>
+    {% elif appointment.meeting_type == 'Physical' and appointment.meeting_location %}
+        <strong>Location:</strong> {{ appointment.meeting_location }}<br>
+    {% endif %}
+{% endif %}
+{% endblock %}
